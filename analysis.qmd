@@ -1,0 +1,19 @@
+---
+title: "Analyzing Music Data"
+format: html
+
+execute:
+  echo: false
+---
+
+```{r}
+#| label: Setup
+#| message: false
+
+library(tidyverse)
+library(tidyr)
+```
+
+```{r}
+summary(billboard$date.entered)
+```
