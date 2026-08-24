@@ -15,5 +15,67 @@ library(tidyr)
 ```
 
 ```{r}
-summary(billboard$date.entered)
+wk1_values <- billboard |>
+  filter(!is.na(wk1))
+
+wk6_values <- billboard |>
+  filter(!is.na(wk6))
+
+wk1_plot <- ggplot(wk1_values, aes(x = wk1)) +
+  geom_histogram(binwidth = 5, boundary = 0, color = "white") +
+  labs(
+    x = "Week 1 ranking",
+    y = "Number of songs",
+    subtitle = paste("Values used:", nrow(wk1_values))
+  )
+
+wk6_plot <- ggplot(wk6_values, aes(x = wk6)) +
+  geom_histogram(binwidth = 5, boundary = 0, color = "white") +
+  labs(
+    x = "Week 6 ranking",
+    y = "Number of songs",
+    subtitle = paste("Values used:", nrow(wk6_values))
+  )
+
+print(wk1_plot)
+print(wk6_plot)
+
+ranking_counts <- billboard |>
+  summarise(
+    across(
+      c(wk1, wk4, wk10, wk20, wk40, wk76),
+      list(
+        missing = ~sum(is.na(.x)),
+        present = ~sum(!is.na(.x))
+      )
+    )
+  ) |>
+  pivot_longer(
+    everything(),
+    names_to = c("week", "status"),
+    names_sep = "_",
+    values_to = "count"
+  ) |>
+  pivot_wider(names_from = status, values_from = count)
+
+print(ranking_counts)
+
+rank_comparison <- billboard |>
+  mutate(
+    outcome = case_when(
+      is.na(wk1) | is.na(wk6) ~ "Missing by week 6",
+      wk6 < wk1 ~ "Improved",
+      wk6 == wk1 ~ "Stayed the same",
+      wk6 > wk1 ~ "Got worse"
+    )
+  ) |>
+  count(outcome, name = "songs")
+
+print(rank_comparison)
+
+median_rank_change <- billboard |>
+  filter(!is.na(wk1), !is.na(wk6)) |>
+  summarise(median_rank_change = median(wk1 - wk6))
+
+print(median_rank_change)
 ```
