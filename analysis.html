@@ -70,38 +70,6 @@ ul.task-list li input[type="checkbox"] {
 
 
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 2 × 2
-  re_entered       songs
-  &lt;chr&gt;            &lt;int&gt;
-1 Did not re-enter   302
-2 Re-entered          15</code></pre>
-</div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 317 × 7
-   song_id artist  track first_rank best_rank first_week_at_best_r…¹ total_weeks
-     &lt;int&gt; &lt;chr&gt;   &lt;chr&gt;      &lt;dbl&gt;     &lt;dbl&gt;                  &lt;int&gt;       &lt;int&gt;
- 1       1 2 Pac   Baby…         87        72                     NA           7
- 2       2 2Ge+her The …         91        87                     NA           3
- 3       3 3 Door… Kryp…         81         3                     NA          53
- 4       4 3 Door… Loser         76        55                     NA          20
- 5       5 504 Bo… Wobb…         57        17                     NA          18
- 6       6 98^0    Give…         51         2                     NA          20
- 7       7 A*Teens Danc…         97        95                     NA           5
- 8       8 Aaliyah I Do…         84        35                     NA          20
- 9       9 Aaliyah Try …         59         1                     NA          32
-10      10 Adams,… Open…         76        57                     NA          20
-# ℹ 307 more rows
-# ℹ abbreviated name: ¹​first_week_at_best_rank</code></pre>
-</div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 5
-  notable                  artist  track     first_week_at_best_rank total_weeks
-  &lt;chr&gt;                    &lt;chr&gt;   &lt;chr&gt;                       &lt;int&gt;       &lt;int&gt;
-1 Fastest to number one    Aaliyah Try Again                      NA          32
-2 Slowest to number one    Aaliyah Try Again                      NA          32
-3 Longest top-10 chart run Creed   Higher                         NA          57</code></pre>
-</div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning in left_join(filter(left_join(billboard_long, select(song_summary, : Detected an unexpected many-to-many relationship between `x` and `y`.
 ℹ Row 153 of `x` matches multiple rows in `y`.
@@ -113,6 +81,76 @@ ul.task-list li input[type="checkbox"] {
 <div>
 <figure class="figure">
 <p><img src="analysis_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 10,000
+Columns: 10
+$ artist.familiarity &lt;dbl&gt; 0.58179377, 0.63063004, 0.48735679, 0.63038233, 0.6…
+$ artist.hotttnesss  &lt;dbl&gt; 0.4019975, 0.4174996, 0.3434284, 0.4542312, 0.40172…
+$ artist.id          &lt;chr&gt; "ARD7TVE1187B99BFB1", "ARMJAGH1187FB546F3", "ARKRRT…
+$ artist.latitude    &lt;dbl&gt; 0.00000, 35.14968, 0.00000, 0.00000, 0.00000, 0.000…
+$ artist.location    &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ artist.longitude   &lt;dbl&gt; 0.00000, -90.04892, 0.00000, 0.00000, 0.00000, 0.00…
+$ artist.name        &lt;chr&gt; "Casual", "The Box Tops", "Sonora Santanera", "Adam…
+$ artist.similar     &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ artist.terms       &lt;chr&gt; "hip hop", "blue-eyed soul", "salsa", "pop rock", "…
+$ artist.terms_freq  &lt;dbl&gt; 1.0000000, 1.0000000, 1.0000000, 0.9885839, 0.88728…</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 9
+  artist.name      artist.location artist.latitude artist.longitude artist.terms
+  &lt;chr&gt;                      &lt;dbl&gt;           &lt;dbl&gt;            &lt;dbl&gt; &lt;chr&gt;       
+1 Casual                         0             0                0   hip hop     
+2 The Box Tops                   0            35.1            -90.0 blue-eyed s…
+3 Sonora Santanera               0             0                0   salsa       
+4 Adam Ant                       0             0                0   pop rock    
+5 Gob                            0             0                0   pop punk    
+6 Jeff And Sheri …               0             0                0   southern go…
+7 Rated R                        0             0                0   breakbeat   
+8 Tweeterfriendly…               0             0                0   post-hardco…
+# ℹ 4 more variables: artist.familiarity &lt;dbl&gt;, artist.hotttnesss &lt;dbl&gt;,
+#   song.title &lt;dbl&gt;, song.year &lt;dbl&gt;</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 20
+  artist.familiarity_minimum artist.familiarity_first_q…¹ artist.familiarity_m…²
+                       &lt;dbl&gt;                        &lt;dbl&gt;                  &lt;dbl&gt;
+1                          0                        0.468                  0.564
+# ℹ abbreviated names: ¹​artist.familiarity_first_quartile,
+#   ²​artist.familiarity_median
+# ℹ 17 more variables: artist.familiarity_third_quartile &lt;dbl&gt;,
+#   artist.familiarity_maximum &lt;dbl&gt;, artist.hotttnesss_minimum &lt;dbl&gt;,
+#   artist.hotttnesss_first_quartile &lt;dbl&gt;, artist.hotttnesss_median &lt;dbl&gt;,
+#   artist.hotttnesss_third_quartile &lt;dbl&gt;, artist.hotttnesss_maximum &lt;dbl&gt;,
+#   song.year_minimum &lt;dbl&gt;, song.year_first_quartile &lt;dbl&gt;, …</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analysis_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: `borders()` was deprecated in ggplot2 4.0.0.
+ℹ Please use `annotation_borders()` instead.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analysis_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>

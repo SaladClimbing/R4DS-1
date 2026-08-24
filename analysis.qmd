@@ -37,7 +37,6 @@ song_reentry <- billboard_long |>
     re_entered = if_else(re_entered, "Re-entered", "Did not re-enter")
   )
 
-print(song_reentry)
 
 song_summary <- billboard_long |>
   group_by(song_id, artist, track) |>
@@ -49,7 +48,6 @@ song_summary <- billboard_long |>
     .groups = "drop"
   )
 
-print(song_summary)
 
 notable_songs <- bind_rows(
   song_summary |>
@@ -66,8 +64,6 @@ notable_songs <- bind_rows(
     mutate(notable = "Longest top-10 chart run")
 ) 
 
-print(notable_songs |>
-  select(notable, artist, track, first_week_at_best_rank, total_weeks))
 
 top10_songs <- billboard_long |>
   left_join(song_summary |> select(song_id, best_rank), by = "song_id") |>
@@ -102,5 +98,135 @@ ggplot() +
     y = "Chart rank",
     title = "Top-10 Billboard rankings over time",
     color = "Highlighted songs"
+  )
+```
+
+```{r}
+#| cache: true
+music <- read_csv("data/music.csv", show_col_types = FALSE)
+```
+
+```{r}
+glimpse(music |> select(starts_with("artist")))
+```
+
+```{r}
+music |>
+  select(
+    artist.name,
+    artist.location,
+    artist.latitude,
+    artist.longitude,
+    artist.terms,
+    artist.familiarity,
+    artist.hotttnesss,
+    song.title,
+    song.year
+  ) |>
+  slice_head(n = 8) |>
+  print()
+```
+
+```{r}
+music |>
+  summarise(
+    across(
+      c(artist.familiarity, artist.hotttnesss, song.year, song.tempo),
+      list(
+        minimum = ~min(.x, na.rm = TRUE),
+        first_quartile = ~quantile(.x, 0.25, na.rm = TRUE),
+        median = ~median(.x, na.rm = TRUE),
+        third_quartile = ~quantile(.x, 0.75, na.rm = TRUE),
+        maximum = ~max(.x, na.rm = TRUE)
+      )
+    )
+    ) |>
+    print()
+```
+
+```{r}
+song_years <- music |>
+  filter(!is.na(song.year), song.year != 0)
+
+ggplot(song_years, aes(x = song.year)) +
+  geom_histogram(binwidth = 5, boundary = 0, color = "white") +
+  labs(
+    x = "Song year",
+    y = "Number of songs",
+    title = "Distribution of song years",
+    subtitle = paste("Songs used:", nrow(song_years))
+  )
+```
+
+```{r}
+placeholder_counts <- tibble(
+  column = c(
+    "artist.location",
+    "release.name",
+    "song.title",
+    "song.year",
+    "artist.familiarity",
+    "artist.hotttnesss"
+  ),
+  placeholder_rows = c(
+    sum(is.na(music$artist.location) | music$artist.location == ""),
+    sum(is.na(music$release.name) | music$release.name == ""),
+    sum(is.na(music$song.title) | music$song.title == ""),
+    sum(is.na(music$song.year) | music$song.year == 0),
+    sum(is.na(music$artist.familiarity) | music$artist.familiarity == 0),
+    sum(is.na(music$artist.hotttnesss) | music$artist.hotttnesss == 0)
+  )
+)
+
+```
+
+```{r}
+coordinate_counts <- music |>
+  distinct(artist.name, artist.latitude, artist.longitude) |>
+  mutate(
+    coordinate_status = case_when(
+      is.na(artist.latitude) | is.na(artist.longitude) ~ "Missing coordinates",
+      artist.latitude == 0 & artist.longitude == 0 ~ "Placeholder coordinates",
+      TRUE ~ "Usable coordinates"
+    )
+  ) |>
+  count(coordinate_status, name = "artists")
+
+```
+
+```{r}
+artist_locations <- music |>
+  filter(
+    !is.na(artist.latitude),
+    !is.na(artist.longitude),
+    !(artist.latitude == 0 & artist.longitude == 0),
+    !is.na(song.year),
+    song.year != 0
+  ) |>
+  distinct(
+    artist.name,
+    artist.latitude,
+    artist.longitude,
+    song.year
+  )
+
+ggplot() +
+  borders("world", colour = "gray70", fill = "gray95") +
+  geom_point(
+    data = artist_locations,
+    aes(
+      x = artist.longitude,
+      y = artist.latitude,
+      color = song.year
+    ),
+    alpha = 0.5
+  ) +
+  scale_color_viridis_c(name = "Song year") +
+  coord_quickmap() +
+  labs(
+    title = "Artist locations by song year",
+    subtitle = "Colors show song year; artists with missing or zero song years are excluded.",
+    x = "Longitude",
+    y = "Latitude"
   )
 ```
