@@ -15,67 +15,92 @@ library(tidyr)
 ```
 
 ```{r}
-wk1_values <- billboard |>
-  filter(!is.na(wk1))
-
-wk6_values <- billboard |>
-  filter(!is.na(wk6))
-
-wk1_plot <- ggplot(wk1_values, aes(x = wk1)) +
-  geom_histogram(binwidth = 5, boundary = 0, color = "white") +
-  labs(
-    x = "Week 1 ranking",
-    y = "Number of songs",
-    subtitle = paste("Values used:", nrow(wk1_values))
-  )
-
-wk6_plot <- ggplot(wk6_values, aes(x = wk6)) +
-  geom_histogram(binwidth = 5, boundary = 0, color = "white") +
-  labs(
-    x = "Week 6 ranking",
-    y = "Number of songs",
-    subtitle = paste("Values used:", nrow(wk6_values))
-  )
-
-print(wk1_plot)
-print(wk6_plot)
-
-ranking_counts <- billboard |>
-  summarise(
-    across(
-      c(wk1, wk4, wk10, wk20, wk40, wk76),
-      list(
-        missing = ~sum(is.na(.x)),
-        present = ~sum(!is.na(.x))
-      )
-    )
-  ) |>
+billboard_long <- billboard |>
+  mutate(song_id = row_number()) |>
   pivot_longer(
-    everything(),
-    names_to = c("week", "status"),
-    names_sep = "_",
-    values_to = "count"
+    cols = starts_with("wk"),
+    names_to = "week",
+    names_prefix = "wk",
+    names_transform = list(week = as.integer),
+    values_to = "rank"
+  )
+
+song_reentry <- billboard_long |>
+  arrange(song_id, week) |>
+  group_by(song_id) |>
+  summarise(
+    re_entered = any(!is.na(rank) & cumany(is.na(rank))),
+    .groups = "drop"
   ) |>
-  pivot_wider(names_from = status, values_from = count)
-
-print(ranking_counts)
-
-rank_comparison <- billboard |>
+  count(re_entered, name = "songs") |>
   mutate(
-    outcome = case_when(
-      is.na(wk1) | is.na(wk6) ~ "Missing by week 6",
-      wk6 < wk1 ~ "Improved",
-      wk6 == wk1 ~ "Stayed the same",
-      wk6 > wk1 ~ "Got worse"
+    re_entered = if_else(re_entered, "Re-entered", "Did not re-enter")
+  )
+
+print(song_reentry)
+
+song_summary <- billboard_long |>
+  group_by(song_id, artist, track) |>
+  summarise(
+    first_rank = rank[which.min(week)],
+    best_rank = min(rank, na.rm = TRUE),
+    first_week_at_best_rank = min(week[rank == min(rank, na.rm = TRUE)]),
+    total_weeks = sum(!is.na(rank)),
+    .groups = "drop"
+  )
+
+print(song_summary)
+
+notable_songs <- bind_rows(
+  song_summary |>
+    filter(best_rank == 1) |>
+    slice_min(first_week_at_best_rank, n = 1, with_ties = FALSE) |>
+    mutate(notable = "Fastest to number one"),
+  song_summary |>
+    filter(best_rank == 1) |>
+    slice_max(first_week_at_best_rank, n = 1, with_ties = FALSE) |>
+    mutate(notable = "Slowest to number one"),
+  song_summary |>
+    filter(best_rank <= 10) |>
+    slice_max(total_weeks, n = 1, with_ties = FALSE) |>
+    mutate(notable = "Longest top-10 chart run")
+) 
+
+print(notable_songs |>
+  select(notable, artist, track, first_week_at_best_rank, total_weeks))
+
+top10_songs <- billboard_long |>
+  left_join(song_summary |> select(song_id, best_rank), by = "song_id") |>
+  filter(best_rank <= 10) |>
+  left_join(notable_songs |> select(song_id, notable), by = "song_id") |>
+  mutate(
+    highlight_name = if_else(
+      is.na(notable),
+      NA_character_,
+      paste(artist, track, sep = " - ")
     )
-  ) |>
-  count(outcome, name = "songs")
+  )
 
-print(rank_comparison)
-
-median_rank_change <- billboard |>
-  filter(!is.na(wk1), !is.na(wk6)) |>
-  summarise(median_rank_change = median(wk1 - wk6))
-
-print(median_rank_change)
+ggplot() +
+  geom_line(
+    data = top10_songs |> filter(is.na(highlight_name)),
+    aes(x = week, y = rank, group = song_id),
+    color = "gray70",
+    alpha = 0.6,
+    na.rm = TRUE
+  ) +
+  geom_line(
+    data = top10_songs |> filter(!is.na(highlight_name)),
+    aes(x = week, y = rank, group = song_id, color = highlight_name),
+    linewidth = 0.9,
+    na.rm = TRUE
+  ) +
+  scale_y_reverse() +
+  scale_x_continuous(breaks = c(1, 4, 10, 20, 40, 60, 76)) +
+  labs(
+    x = "Week",
+    y = "Chart rank",
+    title = "Top-10 Billboard rankings over time",
+    color = "Highlighted songs"
+  )
 ```

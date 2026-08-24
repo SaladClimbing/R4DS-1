@@ -70,45 +70,51 @@ ul.task-list li input[type="checkbox"] {
 
 
 <div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 2
+  re_entered       songs
+  &lt;chr&gt;            &lt;int&gt;
+1 Did not re-enter   302
+2 Re-entered          15</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 317 × 7
+   song_id artist  track first_rank best_rank first_week_at_best_r…¹ total_weeks
+     &lt;int&gt; &lt;chr&gt;   &lt;chr&gt;      &lt;dbl&gt;     &lt;dbl&gt;                  &lt;int&gt;       &lt;int&gt;
+ 1       1 2 Pac   Baby…         87        72                     NA           7
+ 2       2 2Ge+her The …         91        87                     NA           3
+ 3       3 3 Door… Kryp…         81         3                     NA          53
+ 4       4 3 Door… Loser         76        55                     NA          20
+ 5       5 504 Bo… Wobb…         57        17                     NA          18
+ 6       6 98^0    Give…         51         2                     NA          20
+ 7       7 A*Teens Danc…         97        95                     NA           5
+ 8       8 Aaliyah I Do…         84        35                     NA          20
+ 9       9 Aaliyah Try …         59         1                     NA          32
+10      10 Adams,… Open…         76        57                     NA          20
+# ℹ 307 more rows
+# ℹ abbreviated name: ¹​first_week_at_best_rank</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  notable                  artist  track     first_week_at_best_rank total_weeks
+  &lt;chr&gt;                    &lt;chr&gt;   &lt;chr&gt;                       &lt;int&gt;       &lt;int&gt;
+1 Fastest to number one    Aaliyah Try Again                      NA          32
+2 Slowest to number one    Aaliyah Try Again                      NA          32
+3 Longest top-10 chart run Creed   Higher                         NA          57</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning in left_join(filter(left_join(billboard_long, select(song_summary, : Detected an unexpected many-to-many relationship between `x` and `y`.
+ℹ Row 153 of `x` matches multiple rows in `y`.
+ℹ Row 1 of `y` matches multiple rows in `x`.
+ℹ If a many-to-many relationship is expected, set `relationship =
+  "many-to-many"` to silence this warning.</code></pre>
+</div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
 <p><img src="analysis_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
-</div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="analysis_files/figure-html/unnamed-chunk-1-2.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 3
-  week  missing present
-  &lt;chr&gt;   &lt;int&gt;   &lt;int&gt;
-1 wk1         0     317
-2 wk4        17     300
-3 wk10       73     244
-4 wk20      171     146
-5 wk40      310       7
-6 wk76      317       0</code></pre>
-</div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 4 × 2
-  outcome           songs
-  &lt;chr&gt;             &lt;int&gt;
-1 Got worse            27
-2 Improved            251
-3 Missing by week 6    37
-4 Stayed the same       2</code></pre>
-</div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 × 1
-  median_rank_change
-               &lt;dbl&gt;
-1                 27</code></pre>
 </div>
 </div>
 
